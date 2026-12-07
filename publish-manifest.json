@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "sdk": "offline-routing-core",
+  "target_repo": "iiiivaska/traverse-offline-routing-core",
+  "visibility": "public",
+  "license": "Proprietary-Internal-OpenSourceReady",
+  "include": [
+    "README.md",
+    "API.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "publish-manifest.json",
+    "CMakeLists.txt",
+    "Package.swift",
+    "settings.gradle.kts",
+    "build.gradle.kts",
+    "include/",
+    "src/",
+    "tests/",
+    "exports/",
+    "ios/",
+    "android/",
+    "examples/",
+    "fixtures/",
+    ".github/"
+  ],
+  "required_files": [
+    "README.md",
+    "API.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "fixtures/PROVENANCE.md",
+    "CMakeLists.txt",
+    "Package.swift",
+    "settings.gradle.kts",
+    "include/tv_route_core.h",
+    "src/route_internal.hpp",
+    "src/route_core.cpp",
+    "src/multipack_assembler.cpp",
+    "src/router_actor.cpp",
+    "src/valhalla_json.cpp",
+    "tests/CMakeLists.txt",
+    "tests/offline_routing_core_tests.cpp",
+    "tests/valhalla_parser_tests.cpp",
+    "ios/Sources/OfflineRoutingCore/OfflineRoutingCore.swift",
+    "ios/Tests/OfflineRoutingCoreTests/OfflineRoutingCoreTests.swift"
+  ],
+  "synthetic_bboxes": [
+    {
+      "name": "berlin-tiergarten-synthetic",
+      "min_lat": 52.500,
+      "max_lat": 52.530,
+      "min_lon": 13.330,
+      "max_lon": 13.390
+    },
+    {
+      "name": "procedural-null-island-grid",
+      "min_lat": 0.000,
+      "max_lat": 1.000,
+      "min_lon": 0.000,
+      "max_lon": 1.000
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "description": "Synthetic cross-border bicycle routing request inside allowlisted Berlin Tiergarten test bbox",
+  "costing": "bicycle",
+  "search_cutoff": 500,
+  "steps_factor": 50.0,
+  "locations": [
+    { "lat": 52.51450, "lon": 13.35010 },
+    { "lat": 52.51820, "lon": 13.37610 }
+  ]
+}

@@ -1,0 +1,8 @@
+TV_ROUTE_CORE_1 {
+  global:
+    tv_route_*;
+    JNI_OnLoad;
+    Java_com_traverse_*;
+  local:
+    *;
+};
