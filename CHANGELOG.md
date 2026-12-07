@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- Added autonomous zero-coupling C11 typed log sink (`tv_route_log_register_sink`, `tv_route_log_set_channel_level`, `tv_route_log_get_channel_level`, `tv_route_log_event_name`, `tv_route_log_channel_name`, `tv_route_log_key_name`, `tv_route_log_dict_version`) with fixed `128 B` POD `tv_route_log_record_t` records, numeric `sdk.route.*` channels, and mandatory per-field `sensitivity = NONE|GEO|PHI|PATH` (`ADR-006`).
+- Added `Valhalla midgard` log capture and Release `ERROR` hard clamp (`tv_route_log_set_runtime_profile`, `tv_route_midgard_ingest_message`), discarding raw free-form text and coordinates before mapping to typed numeric events.
+
 ## 0.1.0 — Walking Skeleton
 
 - Implemented pure C++20 deterministic multi-pack POSIX `ustar` tar assembler (`tv_route_assemble_packs`, `tv_route_read_active_version`) with built-in SHA-256, `graph_epoch_id` enforcement, L0/L1 ancestor byte-equality deduplication, embedded `index.bin` stripping, unified `<QII` `index.bin` generation, `150 MiB` WAL safety reserve `ENOSPC` guard, and atomic `active_version` swap.

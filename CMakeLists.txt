@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 
 project(TraVerseOfflineRoutingCore
-    VERSION 0.1.0
+    VERSION 0.2.0
     DESCRIPTION "Autonomous C++20/C11 on-device Valhalla Actor and multi-pack tar assembler SDK"
     LANGUAGES C CXX
 )
@@ -15,6 +15,7 @@ find_package(Threads REQUIRED)
 
 add_library(traverse_offline_routing_obj OBJECT
     src/route_core.cpp
+    src/route_log.cpp
     src/multipack_assembler.cpp
     src/router_actor.cpp
     src/valhalla_json.cpp

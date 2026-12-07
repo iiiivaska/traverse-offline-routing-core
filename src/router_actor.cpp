@@ -867,11 +867,33 @@ TV_ROUTE_API tv_route_status_t tv_route_actor_open(
     *out_actor = nullptr;
 
     try {
+        traverse::route::detail::install_midgard_logger_once();
         auto impl = std::make_unique<traverse::route::detail::RouterActorImpl>();
         const tv_route_status_t st = impl->open(tiles_tar_path);
         if (st != TV_ROUTE_OK) {
+            TV_ROUTE_LOG_EMIT(
+                TV_ROUTE_LOG_CH_ACTOR,
+                TV_ROUTE_LOG_ERROR,
+                TV_ROUTE_EV_ACTOR_OPEN_ERR,
+                static_cast<int32_t>(st),
+                traverse::route::detail::kv_u64(
+                    TV_ROUTE_KEY_PATH_HASH,
+                    traverse::route::detail::log_hash_path(tiles_tar_path),
+                    TV_ROUTE_SENS_PATH));
             return st;
         }
+        traverse::route::detail::log_mark_handle_created();
+        TV_ROUTE_LOG_EMIT(
+            TV_ROUTE_LOG_CH_ACTOR,
+            TV_ROUTE_LOG_INFO,
+            TV_ROUTE_EV_ACTOR_OPEN,
+            static_cast<int32_t>(TV_ROUTE_OK),
+            traverse::route::detail::kv_u64(TV_ROUTE_KEY_TILE_COUNT, impl->tile_count()),
+            traverse::route::detail::kv_u64(TV_ROUTE_KEY_STACK_BYTES, impl->worker_stack_size()),
+            traverse::route::detail::kv_u64(
+                TV_ROUTE_KEY_PATH_HASH,
+                traverse::route::detail::log_hash_path(tiles_tar_path),
+                TV_ROUTE_SENS_PATH));
         auto handle = std::make_unique<tv_route_actor_t>();
         handle->impl = impl.release();
         *out_actor = handle.release();
@@ -888,9 +910,16 @@ TV_ROUTE_API void tv_route_actor_close(tv_route_actor_t* actor) {
         return;
     }
     auto* impl = traverse::route::detail::as_impl(actor);
+    const uint32_t tiles = (impl != nullptr) ? impl->tile_count() : 0u;
     delete impl;
     actor->impl = nullptr;
     delete actor;
+    TV_ROUTE_LOG_EMIT(
+        TV_ROUTE_LOG_CH_ACTOR,
+        TV_ROUTE_LOG_INFO,
+        TV_ROUTE_EV_ACTOR_CLOSE,
+        static_cast<int32_t>(TV_ROUTE_OK),
+        traverse::route::detail::kv_u64(TV_ROUTE_KEY_TILE_COUNT, tiles));
 }
 
 TV_ROUTE_API tv_route_status_t tv_route_actor_tile_count(
@@ -927,7 +956,32 @@ TV_ROUTE_API tv_route_status_t tv_route_actor_route(
         return TV_ROUTE_ERR_INVALID_ARG;
     }
     try {
-        return impl->route(req, out_resp);
+        const uint64_t t0_ns = traverse::route::detail::log_level_enabled(TV_ROUTE_LOG_CH_ACTOR, TV_ROUTE_LOG_DEBUG)
+            ? traverse::route::detail::log_monotonic_boot_ns()
+            : 0ull;
+        const tv_route_status_t st = impl->route(req, out_resp);
+        if (st == TV_ROUTE_OK) {
+            const uint64_t elapsed_us = (t0_ns != 0ull)
+                ? (traverse::route::detail::log_monotonic_boot_ns() - t0_ns) / 1000ull
+                : 0ull;
+            TV_ROUTE_LOG_EMIT(
+                TV_ROUTE_LOG_CH_ACTOR,
+                TV_ROUTE_LOG_DEBUG,
+                TV_ROUTE_EV_ROUTE_OK,
+                static_cast<int32_t>(TV_ROUTE_OK),
+                traverse::route::detail::kv_u64(TV_ROUTE_KEY_TILES_TRAVERSED, out_resp->tiles_traversed),
+                traverse::route::detail::kv_u64(TV_ROUTE_KEY_ELAPSED_US, elapsed_us),
+                traverse::route::detail::kv_f64(TV_ROUTE_KEY_DISTANCE_M, out_resp->distance_m, TV_ROUTE_SENS_GEO),
+                traverse::route::detail::kv_f64(TV_ROUTE_KEY_SNAP_M, out_resp->max_snap_distance_m, TV_ROUTE_SENS_GEO));
+        } else {
+            TV_ROUTE_LOG_EMIT(
+                TV_ROUTE_LOG_CH_ACTOR,
+                TV_ROUTE_LOG_WARN,
+                TV_ROUTE_EV_ROUTE_ERR,
+                static_cast<int32_t>(st),
+                traverse::route::detail::kv_u64(TV_ROUTE_KEY_WAYPOINT_CNT, req->waypoint_count));
+        }
+        return st;
     } catch (const std::bad_alloc&) {
         return TV_ROUTE_ERR_OUT_OF_MEMORY;
     } catch (...) {
@@ -956,7 +1010,15 @@ TV_ROUTE_API tv_route_status_t tv_route_actor_locate(
         return TV_ROUTE_ERR_INVALID_ARG;
     }
     try {
-        return impl->locate(lat, lon, search_cutoff_m, out_loc);
+        const tv_route_status_t st = impl->locate(lat, lon, search_cutoff_m, out_loc);
+        if (st != TV_ROUTE_OK) {
+            TV_ROUTE_LOG_EMIT(
+                TV_ROUTE_LOG_CH_ACTOR,
+                TV_ROUTE_LOG_WARN,
+                TV_ROUTE_EV_LOCATE_ERR,
+                static_cast<int32_t>(st));
+        }
+        return st;
     } catch (const std::bad_alloc&) {
         return TV_ROUTE_ERR_OUT_OF_MEMORY;
     } catch (...) {
@@ -974,7 +1036,18 @@ TV_ROUTE_API tv_route_status_t tv_route_actor_trace_attributes(
         return TV_ROUTE_ERR_INVALID_ARG;
     }
     try {
-        return impl->trace_attributes(req, out_res);
+        const tv_route_status_t st = impl->trace_attributes(req, out_res);
+        if (st == TV_ROUTE_OK) {
+            TV_ROUTE_LOG_EMIT(
+                TV_ROUTE_LOG_CH_ACTOR,
+                TV_ROUTE_LOG_DEBUG,
+                TV_ROUTE_EV_TRACE_OK,
+                static_cast<int32_t>(TV_ROUTE_OK),
+                traverse::route::detail::kv_u64(TV_ROUTE_KEY_TILES_TRAVERSED, out_res->tiles_touched),
+                traverse::route::detail::kv_f64(
+                    TV_ROUTE_KEY_DISTANCE_M, out_res->matched_distance_m, TV_ROUTE_SENS_GEO));
+        }
+        return st;
     } catch (const std::bad_alloc&) {
         return TV_ROUTE_ERR_OUT_OF_MEMORY;
     } catch (...) {

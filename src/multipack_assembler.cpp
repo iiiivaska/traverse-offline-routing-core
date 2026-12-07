@@ -651,8 +651,44 @@ TV_ROUTE_API tv_route_status_t tv_route_assemble_packs(
     tv_route_assembly_result_t* out_result
 ) {
     try {
-        return traverse::route::detail::assemble_packs_impl(
+        const tv_route_status_t st = traverse::route::detail::assemble_packs_impl(
             packs, pack_count, output_dir, wal_reserve_bytes, override_free_bytes, out_result);
+        if (st == TV_ROUTE_OK && out_result != nullptr) {
+            TV_ROUTE_LOG_EMIT(
+                TV_ROUTE_LOG_CH_MULTIPACK,
+                TV_ROUTE_LOG_INFO,
+                TV_ROUTE_EV_MULTIPACK_OK,
+                static_cast<int32_t>(st),
+                traverse::route::detail::kv_u64(TV_ROUTE_KEY_PACK_COUNT, pack_count),
+                traverse::route::detail::kv_u64(TV_ROUTE_KEY_TILE_COUNT, out_result->tile_count),
+                traverse::route::detail::kv_u64(TV_ROUTE_KEY_DEDUP_TILES, out_result->dedup_shared_tiles),
+                traverse::route::detail::kv_u64(TV_ROUTE_KEY_TAR_BYTES, out_result->tar_bytes));
+        } else if (st == TV_ROUTE_ERR_NO_SPACE) {
+            TV_ROUTE_LOG_EMIT(
+                TV_ROUTE_LOG_CH_MULTIPACK,
+                TV_ROUTE_LOG_WARN,
+                TV_ROUTE_EV_MULTIPACK_ENOSPC,
+                static_cast<int32_t>(st),
+                traverse::route::detail::kv_u64(TV_ROUTE_KEY_PACK_COUNT, pack_count),
+                traverse::route::detail::kv_u64(
+                    TV_ROUTE_KEY_RESERVE_BYTES,
+                    wal_reserve_bytes == 0ull ? TV_ROUTE_DEFAULT_WAL_RESERVE_BYTES : wal_reserve_bytes));
+        } else if (st == TV_ROUTE_ERR_EPOCH_MISMATCH) {
+            TV_ROUTE_LOG_EMIT(
+                TV_ROUTE_LOG_CH_MULTIPACK,
+                TV_ROUTE_LOG_ERROR,
+                TV_ROUTE_EV_MULTIPACK_EPOCH_ERR,
+                static_cast<int32_t>(st),
+                traverse::route::detail::kv_u64(TV_ROUTE_KEY_PACK_COUNT, pack_count));
+        } else {
+            TV_ROUTE_LOG_EMIT(
+                TV_ROUTE_LOG_CH_MULTIPACK,
+                TV_ROUTE_LOG_ERROR,
+                TV_ROUTE_EV_MULTIPACK_ERR,
+                static_cast<int32_t>(st),
+                traverse::route::detail::kv_u64(TV_ROUTE_KEY_PACK_COUNT, pack_count));
+        }
+        return st;
     } catch (const std::bad_alloc&) {
         return TV_ROUTE_ERR_OUT_OF_MEMORY;
     } catch (...) {

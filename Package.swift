@@ -40,6 +40,7 @@ let package = Package(
             ],
             sources: [
                 "src/route_core.cpp",
+                "src/route_log.cpp",
                 "src/multipack_assembler.cpp",
                 "src/router_actor.cpp",
                 "src/valhalla_json.cpp",
