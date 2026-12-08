@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Updated `route_log.cpp` to match the Valhalla 3.9.3 `LogLevel` enum.
+
 ## 0.2.0
 
 - Added autonomous zero-coupling C11 typed log sink (`tv_route_log_register_sink`, `tv_route_log_set_channel_level`, `tv_route_log_get_channel_level`, `tv_route_log_event_name`, `tv_route_log_channel_name`, `tv_route_log_key_name`, `tv_route_log_dict_version`) with fixed `128 B` POD `tv_route_log_record_t` records, numeric `sdk.route.*` channels, and mandatory per-field `sensitivity = NONE|GEO|PHI|PATH` (`ADR-006`).

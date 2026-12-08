@@ -122,11 +122,11 @@ public:
     void Log(const std::string& message, const valhalla::midgard::logging::LogLevel level) override {
         tv_route_log_level_t mapped = TV_ROUTE_LOG_INFO;
         switch (level) {
-            case valhalla::midgard::logging::LogLevel::ERROR: mapped = TV_ROUTE_LOG_ERROR; break;
-            case valhalla::midgard::logging::LogLevel::WARN: mapped = TV_ROUTE_LOG_WARN; break;
-            case valhalla::midgard::logging::LogLevel::INFO: mapped = TV_ROUTE_LOG_INFO; break;
-            case valhalla::midgard::logging::LogLevel::DEBUG: mapped = TV_ROUTE_LOG_DEBUG; break;
-            case valhalla::midgard::logging::LogLevel::TRACE: mapped = TV_ROUTE_LOG_TRACE; break;
+            case valhalla::midgard::logging::LogLevel::LogError: mapped = TV_ROUTE_LOG_ERROR; break;
+            case valhalla::midgard::logging::LogLevel::LogWarn: mapped = TV_ROUTE_LOG_WARN; break;
+            case valhalla::midgard::logging::LogLevel::LogInfo: mapped = TV_ROUTE_LOG_INFO; break;
+            case valhalla::midgard::logging::LogLevel::LogDebug: mapped = TV_ROUTE_LOG_DEBUG; break;
+            case valhalla::midgard::logging::LogLevel::LogTrace: mapped = TV_ROUTE_LOG_TRACE; break;
         }
         tv_route_midgard_ingest_message(mapped, message.c_str(), 0);
     }

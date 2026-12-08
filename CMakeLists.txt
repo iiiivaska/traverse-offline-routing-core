@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 
 project(TraVerseOfflineRoutingCore
-    VERSION 0.2.0
+    VERSION 0.2.1
     DESCRIPTION "Autonomous C++20/C11 on-device Valhalla Actor and multi-pack tar assembler SDK"
     LANGUAGES C CXX
 )
