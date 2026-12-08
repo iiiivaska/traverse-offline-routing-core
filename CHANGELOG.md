@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0 — 2026-12-09
+
+- Verified static Android NDK r28 `Valhalla 3.9.3` SDK integration under `TV_ROUTE_WITH_VALHALLA=ON` (including explicit `<cerrno>` / `errno` handling in `src/router_actor.cpp`).
+- Added standalone CMake sanitizer toggles (`TV_ROUTE_ENABLE_ASAN`, `TV_ROUTE_ENABLE_TSAN`) and achieved clean `.clang-tidy` and ASan/UBSan/LSan/TSan verification across `RouterActor`, multi-pack tar assembly, and Valhalla JSON parser tests.
+- Promoted the `tv_route_*` C11 ABI (`TV_ROUTE_CORE_ABI_VERSION = 1u`) to stable `v1.0.0` for Split-Push release.
+
 ## 0.2.1
 
 - Updated `route_log.cpp` to match the Valhalla 3.9.3 `LogLevel` enum.

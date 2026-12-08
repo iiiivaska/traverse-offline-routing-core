@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <exception>
 #include <string>
 #include <vector>
 
@@ -15,7 +16,7 @@ using namespace traverse::route::detail;
     do {                                                                                   \
         if (!(cond)) {                                                                     \
             std::fprintf(stderr, "TEST FAILED at %s:%d: %s\n", __FILE__, __LINE__, #cond); \
-            std::exit(EXIT_FAILURE);                                                       \
+            std::_Exit(EXIT_FAILURE);                                                      \
         }                                                                                  \
     } while (0)
 
@@ -214,12 +215,17 @@ void test_build_valhalla_request_json_schemas() {
 } // namespace
 
 int main() {
-    test_polyline6_roundtrip();
-    test_parse_valhalla_route_preserves_detour_distance_and_duration();
-    test_parse_valhalla_locate_and_171_empty_edges();
-    test_parse_valhalla_trace_attributes();
-    test_build_valhalla_config_json_complete();
-    test_build_valhalla_request_json_schemas();
-    std::printf("offline-routing-core Valhalla JSON parser regression tests: PASS\n");
-    return EXIT_SUCCESS;
+    try {
+        test_polyline6_roundtrip();
+        test_parse_valhalla_route_preserves_detour_distance_and_duration();
+        test_parse_valhalla_locate_and_171_empty_edges();
+        test_parse_valhalla_trace_attributes();
+        test_build_valhalla_config_json_complete();
+        test_build_valhalla_request_json_schemas();
+        std::printf("offline-routing-core Valhalla JSON parser regression tests: PASS\n");
+        return EXIT_SUCCESS;
+    } catch (const std::exception& e) {
+        std::fprintf(stderr, "TEST FAILED: uncaught exception: %s\n", e.what());
+        return EXIT_FAILURE;
+    }
 }

@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 
 project(TraVerseOfflineRoutingCore
-    VERSION 0.2.1
+    VERSION 1.0.0
     DESCRIPTION "Autonomous C++20/C11 on-device Valhalla Actor and multi-pack tar assembler SDK"
     LANGUAGES C CXX
 )
@@ -10,6 +10,12 @@ option(TRAVERSE_UNIFIED_BUILD "Build as OBJECT library for unified TraVerseNativ
 option(TV_ROUTE_BUILD_DEMO "Build standalone demo smoke application" ON)
 option(TV_ROUTE_BUILD_TESTS "Build standalone C++20 unit and integration tests" ON)
 option(TV_ROUTE_WITH_VALHALLA "Compile with real libvalhalla actor_t engine seam" OFF)
+option(TV_ROUTE_ENABLE_ASAN "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
+option(TV_ROUTE_ENABLE_TSAN "Enable ThreadSanitizer (mutually exclusive with ASan)" OFF)
+
+if(TV_ROUTE_ENABLE_ASAN AND TV_ROUTE_ENABLE_TSAN)
+    message(FATAL_ERROR "TV_ROUTE_ENABLE_ASAN and TV_ROUTE_ENABLE_TSAN cannot both be ON")
+endif()
 
 find_package(Threads REQUIRED)
 
@@ -71,6 +77,14 @@ else()
     endif()
 endif()
 
+if(NOT TRAVERSE_UNIFIED_BUILD AND CMAKE_CXX_COMPILER_ID MATCHES "Clang|AppleClang|GNU")
+    if(TV_ROUTE_ENABLE_ASAN)
+        target_compile_options(traverse_offline_routing_obj PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    elseif(TV_ROUTE_ENABLE_TSAN)
+        target_compile_options(traverse_offline_routing_obj PRIVATE -fsanitize=thread -fno-omit-frame-pointer)
+    endif()
+endif()
+
 if(NOT TRAVERSE_UNIFIED_BUILD)
     add_library(traverse_offline_routing_core SHARED
         $<TARGET_OBJECTS:traverse_offline_routing_obj>
@@ -87,7 +101,15 @@ if(NOT TRAVERSE_UNIFIED_BUILD)
         target_link_libraries(traverse_offline_routing_core PRIVATE Valhalla::valhalla)
     endif()
 
-    if(APPLE)
+    if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|AppleClang|GNU")
+        if(TV_ROUTE_ENABLE_ASAN)
+            target_link_options(traverse_offline_routing_core PRIVATE -fsanitize=address,undefined)
+        elseif(TV_ROUTE_ENABLE_TSAN)
+            target_link_options(traverse_offline_routing_core PRIVATE -fsanitize=thread)
+        endif()
+    endif()
+
+    if(APPLE AND NOT TV_ROUTE_ENABLE_ASAN AND NOT TV_ROUTE_ENABLE_TSAN)
         set(APPLE_EXPORTS "${CMAKE_CURRENT_SOURCE_DIR}/exports/apple_exports.txt")
         target_link_options(traverse_offline_routing_core PRIVATE
             "-Wl,-exported_symbols_list,${APPLE_EXPORTS}"
@@ -96,7 +118,7 @@ if(NOT TRAVERSE_UNIFIED_BUILD)
         set_target_properties(traverse_offline_routing_core PROPERTIES
             LINK_DEPENDS "${APPLE_EXPORTS}"
         )
-    elseif(UNIX)
+    elseif(UNIX AND NOT APPLE AND NOT TV_ROUTE_ENABLE_ASAN AND NOT TV_ROUTE_ENABLE_TSAN)
         set(ELF_EXPORTS "${CMAKE_CURRENT_SOURCE_DIR}/exports/elf_exports.map")
         target_link_options(traverse_offline_routing_core PRIVATE
             "-Wl,--version-script=${ELF_EXPORTS}"

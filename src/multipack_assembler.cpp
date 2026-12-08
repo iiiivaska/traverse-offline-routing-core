@@ -205,7 +205,7 @@ tv_route_status_t hash_tile_region(
     std::array<uint8_t, 32>& out_digest
 ) {
     Sha256 hasher;
-    std::array<uint8_t, 64u * 1024u> chunk{};
+    std::array<uint8_t, static_cast<size_t>(64u) * 1024u> chunk{};
     uint64_t remaining = size;
     uint64_t cursor = data_offset;
     while (remaining > 0u) {
@@ -309,7 +309,7 @@ tv_route_status_t assemble_packs_impl(
         if (!S_ISREG(st.st_mode)) {
             return TV_ROUTE_ERR_INVALID_ARG;
         }
-        if (st.st_size < static_cast<off_t>(2u * kTarBlockSize) ||
+        if (st.st_size < static_cast<off_t>(2) * static_cast<off_t>(kTarBlockSize) ||
             (static_cast<uint64_t>(st.st_size) % kTarBlockSize) != 0u) {
             return TV_ROUTE_ERR_CORRUPT_ARCHIVE;
         }
@@ -504,7 +504,7 @@ tv_route_status_t assemble_packs_impl(
         }
     }
 
-    std::array<uint8_t, 64u * 1024u> copy_buf{};
+    std::array<uint8_t, static_cast<size_t>(64u) * 1024u> copy_buf{};
     for (const auto& [key, rec] : catalog) {
         (void)key;
         if (!build_ustar_header(rec.canonical_rel_path, rec.size, hdr_buf)) {

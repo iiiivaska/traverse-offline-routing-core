@@ -32,6 +32,7 @@
 #include <boost/property_tree/json_parser.hpp>
 #include <boost/property_tree/ptree.hpp>
 #include <sstream>
+#include <valhalla/exceptions.h>
 #include <valhalla/tyr/actor.h>
 #include <valhalla/valhalla.h>
 #endif
@@ -120,7 +121,7 @@ public:
             cleanup_mapping();
             return TV_ROUTE_ERR_INVALID_ARG;
         }
-        if (st.st_size < static_cast<off_t>(2u * kTarBlockSize) ||
+        if (st.st_size < static_cast<off_t>(2) * static_cast<off_t>(kTarBlockSize) ||
             (static_cast<uint64_t>(st.st_size) % kTarBlockSize) != 0u ||
             static_cast<uint64_t>(st.st_size) > std::numeric_limits<size_t>::max()) {
             cleanup_mapping();

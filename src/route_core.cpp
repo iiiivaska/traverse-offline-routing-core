@@ -101,7 +101,7 @@ uint32_t internal_default_search_cutoff() noexcept {
 }
 
 bool validate_route_buffer_len(size_t len) noexcept {
-    constexpr size_t kMaxRouteBufferBytes = 32u * 1024u * 1024u;
+    constexpr size_t kMaxRouteBufferBytes = static_cast<size_t>(32u) * 1024u * 1024u;
     return len > 0u && len <= kMaxRouteBufferBytes && internal_default_search_cutoff() == 500u;
 }
 
@@ -364,10 +364,11 @@ bool parse_tile_rel_path(std::string_view raw_path, CanonicalTileKey& out_key) n
     while (raw_path.size() >= 2u && raw_path[0] == '.' && (raw_path[1] == '/' || raw_path[1] == '\\')) {
         raw_path.remove_prefix(2);
     }
-    if (raw_path.size() < 7u || raw_path.substr(raw_path.size() - 4u) != ".gph") {
+    if (raw_path.size() < 7u ||
+        std::string_view(raw_path.data() + (raw_path.size() - 4u), 4u) != ".gph") {
         return false;
     }
-    const std::string_view stem = raw_path.substr(0, raw_path.size() - 4u);
+    const std::string_view stem(raw_path.data(), raw_path.size() - 4u);
 
     // Split on '/' or '\\'
     size_t pos = 0;
@@ -381,7 +382,7 @@ bool parse_tile_rel_path(std::string_view raw_path, CanonicalTileKey& out_key) n
         if (sep == pos || part_count >= 4u) {
             return false;
         }
-        parts[part_count++] = stem.substr(pos, sep - pos);
+        parts[part_count++] = std::string_view(stem.data() + pos, sep - pos);
         if (sep == stem.size()) {
             break;
         }

@@ -85,7 +85,7 @@ std::vector<uint8_t> synthetic_tile(uint32_t seed, size_t len) {
 
 } // namespace
 
-int main(int argc, char** argv) {
+int run_demo(int argc, char** argv) {
     if (tv_route_abi_version() != TV_ROUTE_CORE_ABI_VERSION) {
         std::fprintf(stderr, "ABI version mismatch: got %u\n", tv_route_abi_version());
         return EXIT_FAILURE;
@@ -260,4 +260,13 @@ int main(int argc, char** argv) {
     tv_route_actor_close(actor_v1);
     cleanup();
     return EXIT_SUCCESS;
+}
+
+int main(int argc, char** argv) {
+    try {
+        return run_demo(argc, argv);
+    } catch (...) {
+        std::fprintf(stderr, "offline-routing-core demo: uncaught exception\n");
+        return EXIT_FAILURE;
+    }
 }

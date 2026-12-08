@@ -24,7 +24,7 @@ namespace fs = std::filesystem;
     do {                                                                                   \
         if (!(cond)) {                                                                     \
             std::fprintf(stderr, "TEST FAILED at %s:%d: %s\n", __FILE__, __LINE__, #cond); \
-            std::exit(EXIT_FAILURE);                                                       \
+            std::_Exit(EXIT_FAILURE);                                                      \
         }                                                                                  \
     } while (0)
 
@@ -699,15 +699,20 @@ void test_concurrent_assemble_same_output_dir() {
 } // namespace
 
 int main() {
-    test_abi_and_tile_grid();
-    test_multipack_assembly_and_unified_index();
-    test_hypothesis_1_epoch_and_shared_tile_mismatch();
-    test_hypothesis_2_strip_embedded_index_bin_and_corrupt_guards();
-    test_hypothesis_3_enospc_and_150mib_reserve();
-    test_actor_stack_cutoff_171_routing_and_trace();
-    test_hypothesis_4_live_unlink_v1_concurrent_dual_actor_zero_sigbus();
-    test_concurrent_assemble_same_output_dir();
+    try {
+        test_abi_and_tile_grid();
+        test_multipack_assembly_and_unified_index();
+        test_hypothesis_1_epoch_and_shared_tile_mismatch();
+        test_hypothesis_2_strip_embedded_index_bin_and_corrupt_guards();
+        test_hypothesis_3_enospc_and_150mib_reserve();
+        test_actor_stack_cutoff_171_routing_and_trace();
+        test_hypothesis_4_live_unlink_v1_concurrent_dual_actor_zero_sigbus();
+        test_concurrent_assemble_same_output_dir();
 
-    std::printf("offline-routing-core C++20 TDD suite: ALL 8 SUITES PASS\n");
-    return EXIT_SUCCESS;
+        std::printf("offline-routing-core C++20 TDD suite: ALL 8 SUITES PASS\n");
+        return EXIT_SUCCESS;
+    } catch (const std::exception& e) {
+        std::fprintf(stderr, "TEST FAILED: uncaught exception: %s\n", e.what());
+        return EXIT_FAILURE;
+    }
 }
